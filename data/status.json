@@ -3,28 +3,28 @@
     "ok": true,
     "stale": false,
     "latest_month": "2026-11",
-    "checked_at": "2026-11-09T23:02:33+00:00",
+    "checked_at": "2026-11-24T00:58:47+00:00",
     "error": null
   },
   "unemployment": {
-    "ok": true,
-    "stale": false,
+    "ok": false,
+    "stale": true,
     "latest_month": "2026-10",
-    "checked_at": "2026-11-09T23:02:33+00:00",
-    "error": null
+    "checked_at": "2026-11-24T00:58:47+00:00",
+    "error": "HTTPError: HTTP Error 403: Forbidden"
   },
   "arrears": {
     "ok": true,
     "stale": false,
     "latest_month": "2026-08",
-    "checked_at": "2026-11-09T23:02:33+00:00",
+    "checked_at": "2026-11-24T00:58:47+00:00",
     "error": null
   },
   "labour_force": {
-    "ok": true,
-    "stale": false,
+    "ok": false,
+    "stale": true,
     "latest_month": "2026-10",
-    "checked_at": "2026-11-09T23:02:33+00:00",
-    "error": null
+    "checked_at": "2026-11-24T00:58:47+00:00",
+    "error": "HTTPError: HTTP Error 403: Forbidden"
   }
 }
