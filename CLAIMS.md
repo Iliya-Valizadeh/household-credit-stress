@@ -29,6 +29,13 @@ one line by hand, add the comment `<!-- not-a-claim -->` to it.
 | AR(1) test MAE in the payment-deferral period, 1 month ahead | 1.00 bp | `reports/metrics.json#test_subperiods.2020-03_2021-12.ar1.h1.mae_bp.value` | `make eval` |
 | arx test MAE in the payment-deferral period, 3 months ahead | 3.21 bp | `reports/metrics.json#test_subperiods.2020-03_2021-12.arx.h3.mae_bp.value` | `make eval` |
 | AR(1) test MAE in the payment-deferral period, 3 months ahead | 2.38 bp | `reports/metrics.json#test_subperiods.2020-03_2021-12.ar1.h3.mae_bp.value` | `make eval` |
+| Confidence level of every MAE and gap interval | 95% | `reports/metrics.json#interval.level` | `make eval` |
+| Live ledger: forecasts scored, 1 month ahead (as of the September 2026 CBA file) | 16 | `reports/ledger_score.json#by_horizon.h1.scored_rows` | `make ledger` |
+| Live ledger: arx MAE on those forecasts | 0.70 bp | `reports/ledger_score.json#by_horizon.h1.mae_bp.arx` | `make ledger` |
+| Live ledger: AR(1) MAE on those forecasts | 0.68 bp | `reports/ledger_score.json#by_horizon.h1.mae_bp.ar1` | `make ledger` |
+| Live ledger: persistence MAE on those forecasts | 0.80 bp | `reports/ledger_score.json#by_horizon.h1.mae_bp.persistence` | `make ledger` |
+| Live ledger: arx minus AR(1) MAE on those forecasts | 0.02 bp | `reports/ledger_score.json#by_horizon.h1.arx_minus_ar1_bp` | `make ledger` |
+| Live ledger: forecast rows written so far | 48 | `reports/ledger_score.json#forecast_rows` | `make ledger` |
 
 Example row, for the format only:
 `| Test AUC | 0.58 (0.55 to 0.61) | reports/metrics.json#auc | make eval |`

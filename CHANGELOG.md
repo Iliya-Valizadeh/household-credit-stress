@@ -6,6 +6,11 @@ git tag.
 
 ## [Unreleased]
 
+### Added
+
+- `ledger_score.py` and `make ledger`: audit the live ledger against the evaluation plan, including its git history, and score it into `reports/ledger_score.json`.
+- The README opens with the headline result as a table and a chart at both horizons.
+
 ### Changed
 
 - The [backtest](docs/glossary.md#backtest) window is frozen at August 2026, so the weekly refresh updates only the live forecast record (ADR 0007).

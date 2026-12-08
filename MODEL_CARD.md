@@ -69,7 +69,8 @@ only as the latest published [vintage](docs/glossary.md#vintage); see
 ## Results
 
 Every result in this section is a backtest on the latest vintage of the data, not on the numbers a
-forecaster saw at the time. The live ledger, which avoids this, has no graded rows yet.
+forecaster saw at the time. The live ledger, which avoids this, has only a few graded rows so far: one month ahead, from two origins
+(`reports/ledger_score.json`).
 
 `arx` against AR(1), the better baseline at both horizons: the test MAE gap is 0.03 bp
 one month ahead (interval -0.01 to 0.12 bp) and 0.17 bp three months ahead (interval

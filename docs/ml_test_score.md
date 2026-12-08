@@ -62,7 +62,7 @@ In total, four tests earn one point each and four earn half a point. The other t
 | # | Test | Score | Evidence or gap |
 |---|---|---|---|
 | 1 | Model specs (the code that defines a model) are reviewed and checked in | none | Each model has an ADR committed before its code. No second person has reviewed them |
-| 2 | Offline and online metrics correlate | none | The live ledger holds one set of forecasts and none is graded yet, so there is nothing to compare with the [backtest](glossary.md#backtest) |
+| 2 | Offline and online metrics correlate | none | The live ledger has 16 scored rows, all one month ahead, from two origins (`reports/ledger_score.json`). The live MAE of 0.70 bp is near the [backtest](glossary.md#backtest) figure of 0.73 bp (`CLAIMS.md`), but two origins are too few to say the two agree, and no test compares them |
 | 3 | All hyperparameters have been tuned | none | Nothing is tuned, on purpose (ADR 0003). There is no tuning code |
 | 4 | The impact of model staleness is known | none | Both models are refit at every origin, and the effect of using an older fit was not studied |
 | 5 | A simpler model is not better | half | `evaluate.py` and `evaluate_scenario.py` compare each model with persistence and AR(1), with a paired [bootstrap](glossary.md#bootstrap) interval. The check runs and finds that the simpler AR(1) is not beaten, and the docs say so |
@@ -91,7 +91,7 @@ In total, four tests earn one point each and four earn half a point. The other t
 | 4 | Models are not too stale | none | `data/status.json` flags old data, and the weekly workflow now reruns `site_data.py` so the page's copy stays current and commits on an ok/stale flip (`.github/workflows/refresh.yml`, `tests/test_refresh_commit.py`), but the refresh has never run on a schedule, since the repo has no GitHub remote yet |
 | 5 | Models are numerically stable | none | Nothing checks for missing or infinite values in predictions |
 | 6 | Computing performance has not regressed | none | Speed and memory use are not measured |
-| 7 | Prediction quality has not regressed | none | `forecast.py` grades ledger rows once the CBA publishes them, but none is graded yet and nothing raises an alert |
+| 7 | Prediction quality has not regressed | none | `forecast.py` grades ledger rows once the CBA publishes them and `ledger_score.py` scores them, but nothing compares the live score with a limit or raises an alert |
 
 ## What would raise the score
 
