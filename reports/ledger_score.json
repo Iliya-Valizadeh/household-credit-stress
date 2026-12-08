@@ -1,0 +1,36 @@
+{
+  "about": "Live record of ledger/forecasts.csv scored against ledger/outcomes.csv (docs/eval_plan.md, 'Live forecast ledger'). MAE is pooled over regions and origins. No interval is given and no claim about beating a baseline is made until a horizon has min_origins_for_claim scored origins.",
+  "generated_by": "python -m household_credit_stress.ledger_score",
+  "min_origins_for_claim": 12,
+  "forecast_rows": 48,
+  "outcome_rows": 16,
+  "latest_scored_target": "2026-09",
+  "by_horizon": {
+    "h1": {
+      "scored_rows": 16,
+      "scored_origins": 2,
+      "late_rows": 0,
+      "pending_rows": 8,
+      "mae_bp": {
+        "arx": 0.7,
+        "persistence": 0.8,
+        "ar1": 0.68
+      },
+      "arx_minus_ar1_bp": 0.02,
+      "verdict": "too_few_origins"
+    },
+    "h3": {
+      "scored_rows": 0,
+      "scored_origins": 0,
+      "late_rows": 0,
+      "pending_rows": 24,
+      "mae_bp": {
+        "arx": null,
+        "persistence": null,
+        "ar1": null
+      },
+      "arx_minus_ar1_bp": null,
+      "verdict": "too_few_origins"
+    }
+  }
+}
