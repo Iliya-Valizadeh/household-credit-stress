@@ -2,29 +2,29 @@
   "mortgage_rate_5y": {
     "ok": true,
     "stale": false,
-    "latest_month": "2026-11",
-    "checked_at": "2026-12-01T03:56:35+00:00",
+    "latest_month": "2026-12",
+    "checked_at": "2026-12-08T03:01:27+00:00",
     "error": null
   },
   "unemployment": {
     "ok": false,
     "stale": true,
     "latest_month": "2026-10",
-    "checked_at": "2026-12-01T03:56:35+00:00",
+    "checked_at": "2026-12-08T03:01:27+00:00",
     "error": "HTTPError: HTTP Error 403: Forbidden"
   },
   "arrears": {
     "ok": true,
     "stale": false,
     "latest_month": "2026-09",
-    "checked_at": "2026-12-01T03:56:35+00:00",
+    "checked_at": "2026-12-08T03:01:27+00:00",
     "error": null
   },
   "labour_force": {
     "ok": false,
     "stale": true,
     "latest_month": "2026-10",
-    "checked_at": "2026-12-01T03:56:35+00:00",
+    "checked_at": "2026-12-08T03:01:27+00:00",
     "error": "HTTPError: HTTP Error 403: Forbidden"
   }
 }
