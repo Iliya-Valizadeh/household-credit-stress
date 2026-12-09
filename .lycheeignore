@@ -1,0 +1,6 @@
+# One regular expression per line. lychee reads this file by itself, on top of tools/lychee.toml.
+#
+# The Bank of Canada terms page exists and loads for a normal client (200), but the site
+# answers the link checker on the CI runner with 403 Forbidden, so the check fails for a
+# reason that is not a dead link. README.md ("Data notes") links to it.
+^https://www\.bankofcanada\.ca/terms/$

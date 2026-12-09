@@ -26,23 +26,39 @@ AXIS = "#c3c2b7"
 SERIES_1 = "#2a78d6"
 
 
-def plot_mae(rows: list[tuple[str, Estimate, str]], n_test: int, path: Path) -> Path:
+def plot_mae(
+    rows: list[tuple[str, Estimate, str]],
+    n_test: int | str,
+    path: Path,
+    group_size: int | None = None,
+) -> Path:
     """Save a dot-and-interval chart of MAE, one row per (label, estimate, color).
 
-    The x axis starts at zero, so the length of each gap is honest.
+    `n_test` is the number of test rows, or a text that says it when the rows differ by
+    horizon. With `group_size`, a blank band separates each run of that many rows. The x
+    axis starts at zero, so the length of each gap is honest.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(8, 3.2), dpi=150)
+    n_rows = len(rows)
+    height = 3.2 if group_size is None else 4.0
+    fig, ax = plt.subplots(figsize=(8, height), dpi=150)
     fig.patch.set_facecolor(SURFACE)
     ax.set_facecolor(SURFACE)
 
+    # Row i counts from the top; its height is how far it sits above the bottom row.
+    band = 0.7
+    n_groups = 1 if group_size is None else -(-n_rows // group_size)
+    heights = [
+        (n_rows - 1 - i) + (0 if group_size is None else band * (n_groups - 1 - i // group_size))
+        for i in range(n_rows)
+    ]
     top = max(r[1].ci_high for r in rows)
-    for i, (_label, est, color) in enumerate(reversed(rows)):
-        ax.hlines(i, est.ci_low, est.ci_high, color=color, linewidth=2)
-        ax.plot(est.value, i, "o", color=color, markersize=9, markeredgecolor=SURFACE)
+    for y, (_label, est, color) in zip(heights, rows, strict=True):
+        ax.hlines(y, est.ci_low, est.ci_high, color=color, linewidth=2)
+        ax.plot(est.value, y, "o", color=color, markersize=9, markeredgecolor=SURFACE)
         ax.annotate(
             f"{est.value:.2f}  ({est.ci_low:.2f} to {est.ci_high:.2f})",
-            (est.ci_high, i),
+            (est.ci_high, y),
             xytext=(8, 0),
             textcoords="offset points",
             va="center",
@@ -50,11 +66,15 @@ def plot_mae(rows: list[tuple[str, Estimate, str]], n_test: int, path: Path) -> 
             fontsize=9,
         )
 
-    ax.set_yticks(range(len(rows)), [r[0] for r in reversed(rows)], color=INK, fontsize=10)
-    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_yticks(heights, [r[0] for r in rows], color=INK, fontsize=10)
+    ax.set_ylim(-0.6, max(heights) + 0.6)
     ax.set_xlim(0, top * 1.35)
     ax.set_xlabel(
-        f"Mean absolute error on {n_test} test rows (lower is better)",
+        (
+            f"Mean absolute error on {n_test} test rows (lower is better)"
+            if isinstance(n_test, int)
+            else f"Mean absolute error on {n_test} (lower is better)"
+        ),
         color=INK_SECONDARY,
         fontsize=9,
     )

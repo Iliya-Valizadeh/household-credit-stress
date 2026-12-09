@@ -5,7 +5,7 @@ PKG := household_credit_stress
 RUN := uv run
 DOCS := README.md CLAIMS.md CHANGELOG.md $(wildcard MODEL_CARD.md DATASHEET.md) docs
 
-.PHONY: setup lint test eval demo check-docs all
+.PHONY: setup lint test eval ledger demo check-docs all
 
 setup:
 	uv sync
@@ -21,6 +21,10 @@ test:
 eval:
 	$(RUN) python -m $(PKG).evaluate
 
+ledger:
+	$(RUN) python -m $(PKG).ledger_score --check
+	$(RUN) python -m $(PKG).ledger_score
+
 demo:
 	$(RUN) python -m $(PKG).demo
 
@@ -32,4 +36,4 @@ check-docs:
 	$(RUN) python tools/readme_sections.py check README.md
 	$(RUN) python tools/readme_sections.py repo-map README.md --check
 
-all: setup lint test eval demo check-docs
+all: setup lint test eval ledger demo check-docs

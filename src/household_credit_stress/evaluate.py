@@ -22,7 +22,8 @@ from .metrics import Estimate
 METRICS_FILE = "metrics.json"
 BACKTEST_FILE = "backtest.csv"
 FIGURE_NAME = "mae_arx_vs_baseline.png"
-# The headline forecast horizon (BRIEF.md: "forecasts next month's arrears").
+# The headline forecast horizon (BRIEF.md: "forecasts next month's arrears"). It is the
+# one whose gap goes in the test-run log.
 HEADLINE_HORIZON = 1
 
 
@@ -51,20 +52,47 @@ def headline_gap_bp(metrics: dict[str, Any]) -> float | None:
     return float(gap) if gap is not None else None
 
 
+BASELINE_LABELS = {"ar1": "AR(1)", "persistence": "Persistence"}
+
+
 def _write_headline_chart(metrics: dict[str, Any], reports_dir: Path) -> None:
-    """The one chart: arx against its best baseline, test MAE at `HEADLINE_HORIZON`."""
-    comparison = metrics["model"][f"h{HEADLINE_HORIZON}"]
-    if comparison is None:
-        return  # not enough test-period data yet to score the model
-    baseline_name = comparison["baseline"]
+    """The one chart: `arx` against its best baseline, test MAE at every horizon that has
+    a test-period score, one pair of rows per horizon."""
     per_horizon = metrics["baselines"]
-    baseline_test = per_horizon[baseline_name][f"h{HEADLINE_HORIZON}"]["test"]
-    model_test = per_horizon[backtest.MODEL_NAME][f"h{HEADLINE_HORIZON}"]["test"]
-    rows = [
-        (baseline_name, Estimate(**baseline_test["mae_bp"]), plots.MUTED),
-        (backtest.MODEL_NAME, Estimate(**model_test["mae_bp"]), plots.SERIES_1),
-    ]
-    plots.plot_mae(rows, model_test["n_origins"], reports_dir / "figures" / FIGURE_NAME)
+    rows: list[tuple[str, Estimate, str]] = []
+    n_tests: list[str] = []
+    for h in backtest.HORIZONS:
+        comparison = metrics["model"][f"h{h}"]
+        if comparison is None:
+            continue  # not enough test-period data yet to score the model here
+        baseline_name = comparison["baseline"]
+        baseline_test = per_horizon[baseline_name][f"h{h}"]["test"]
+        model_test = per_horizon[backtest.MODEL_NAME][f"h{h}"]["test"]
+        ahead = f"{h} month{'s' if h > 1 else ''} ahead"
+        rows.append(
+            (
+                f"{BASELINE_LABELS.get(baseline_name, baseline_name)}, {ahead}",
+                Estimate(**baseline_test["mae_bp"]),
+                plots.MUTED,
+            )
+        )
+        rows.append((f"arx, {ahead}", Estimate(**model_test["mae_bp"]), plots.SERIES_1))
+        n_tests.append(f"{model_test['n_origins']} at {h} month{'s' if h > 1 else ''}")
+    if not rows:
+        return
+    plots.plot_mae(
+        rows,
+        f"test rows: {', '.join(n_tests)}",
+        reports_dir / "figures" / FIGURE_NAME,
+        group_size=2,
+    )
+
+
+def redraw_figures(reports_dir: Path) -> None:
+    """Redraw the headline chart from the committed `metrics.json`. Runs no backtest, so
+    it adds no row to the test-run log and moves no number."""
+    metrics = json.loads((reports_dir / METRICS_FILE).read_text(encoding="utf-8"))
+    _write_headline_chart(metrics, reports_dir)
 
 
 def write_reports(reports_dir: Path, data_dir: Path = Path("data")) -> dict[str, Any]:
@@ -84,7 +112,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     parser.add_argument("--reports-dir", type=Path, default=Path("reports"))
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument(
+        "--figures-only",
+        action="store_true",
+        help="redraw the chart from reports/metrics.json; run no backtest, log no run",
+    )
     args = parser.parse_args(argv)
+    if args.figures_only:
+        redraw_figures(args.reports_dir)
+        print(f"Redrew the chart under {args.reports_dir / 'figures'}")
+        return 0
     metrics = write_reports(args.reports_dir, args.data_dir)
     run_log.append_run(
         args.reports_dir,

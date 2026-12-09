@@ -2,13 +2,32 @@
 
 A stress test for Canadian household mortgage debt, built to refresh from public data every week and grade its own arrears forecasts in the open.
 
+The short answer: the forecast model does not beat the simplest [baseline](docs/glossary.md#baseline),
+a rule that predicts next month from this month alone. Each number below is the average miss, in
+[basis points](docs/glossary.md#basis-point), over a test period the model never saw. Lower is better.
+These are [backtest](docs/glossary.md#backtest) numbers.
+
+| Months ahead | `arx` model | AR(1) baseline | `arx` minus AR(1), 95% interval |
+|---|---|---|---|
+| 1 | 0.73 bp | 0.70 bp | 0.03 bp (-0.01 to 0.12 bp) |
+| 3 | 1.66 bp | 1.49 bp | 0.17 bp (-0.03 to 0.54 bp) |
+
+The gap is above zero, so the model is slightly worse. The interval covers zero, so the data do
+not show a real difference either way. The live record points the same way but is too short to
+count. As of the September 2026 CBA file, 16 forecasts have been checked, all one month ahead.
+`arx` missed by 0.70 bp on average and AR(1) by 0.68 bp (`CLAIMS.md`).
+
+![Each model's test error in basis points at one and three months ahead, as a dot with its 95%
+interval as a line. The `arx` dot sits to the right of the AR(1) dot at both horizons.](reports/figures/mae_arx_vs_baseline.png)
+
 ## In plain words
 
 Each month this tool reads the mortgage rate, the jobless rate, and how many Canadian
 mortgages are behind on payments, one region at a time. It guesses next month's
 numbers before the bank group that tracks them does, then checks its own guess once
 the real numbers come out, where anyone can see it. The first guesses were made in
-October 2026, and none has been checked yet. You can also move sliders for the
+October 2026. The ones for one month ahead are now being checked, but there are too
+few to say whether the tool beats a simple rule. You can also move sliders for the
 rate and job losses to see how arrears might shift over the next two years. That part
 is a picture of "what if", not a number to plan around.
 
@@ -35,17 +54,21 @@ These are [backtest](docs/glossary.md#backtest) numbers on the latest
 [vintage](docs/glossary.md#vintage) of the data, not the numbers a forecaster saw at the
 time. See [CLAIMS.md](CLAIMS.md) for where each number comes from.
 
-![Each model's test MAE in basis points, as a dot, with its interval as a
-line.](reports/figures/mae_arx_vs_baseline.png)
-
-`arx` sits to the right of AR(1) at both horizons, not to the left, so the chart shows
-the same result: more error, not less.
+The chart at the top shows the same result at both horizons: `arx` sits to the right of
+AR(1), not to the left, so more error, not less.
 
 Split by test period (also reported, not used for the verdict), the shortfall sits mainly
 in March 2020 to December 2021, when payment deferrals held arrears down: `arx`'s MAE is
 1.18 bp against AR(1)'s 1.00 bp one month ahead, and 3.21 bp against 2.38 bp three months
 ahead there, while the two models are close to even in the periods before and after
 (`CLAIMS.md`).
+
+The live record is the only test where the answer did not exist when the forecast was
+written. It has two scored origins, both one month ahead (`reports/ledger_score.json`).
+`ledger_score.py` rebuilds every actual from the CBA numbers files, counts a forecast
+written after its answer was seen as late, and makes no claim about beating a baseline
+before twelve scored origins at a horizon. Run `make ledger` to audit the ledger and
+rescore it.
 
 ## How I worked
 
@@ -118,8 +141,9 @@ history is kept outside the repo.
 The two biggest weaknesses: `arx` does not beat AR(1) at one and three months (see
 "Result" above), and the scenario engine's own twelve- and twenty-four-month check
 against AR(1) also fails, so every scenario is shown as "Illustrative: not a forecast",
-never as a conditional forecast. There is also no live record yet: the repo has been
-on GitHub since 2026-10-20, but the weekly refresh has not run yet, so no ledger forecast is graded. The
+never as a conditional forecast. The live record is also short: 16 scored forecasts, all
+one month ahead, and none yet at three months. Since late November the Statistics Canada
+unemployment pull has failed with an access error, so that input is stale. The
 full ranked list, including why history before
 this repo's own archive is visible only as its latest revision, is in
 [docs/whats_weak.md](docs/whats_weak.md).

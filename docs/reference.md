@@ -10,6 +10,7 @@ Facts to look up: commands, files and settings.
 | `make lint` | Runs ruff and mypy |
 | `make test` | Runs pytest with a coverage report for `src/` |
 | `make eval` | Runs the evaluation and writes `reports/metrics.json` |
+| `make ledger` | Audits the live ledger files and their git history, then rewrites `reports/ledger_score.json` |
 | `make demo` | Reruns the [backtest](glossary.md#backtest) on the committed data and prints the headline result, with no downloads or keys |
 | `make check-docs` | Runs the claims, readability, writing-style, link and README checks |
 | `make all` | Runs every step above in order |
@@ -19,7 +20,8 @@ Facts to look up: commands, files and settings.
 | File | What it holds |
 |---|---|
 | `reports/metrics.json` | The headline numbers, read by `CLAIMS.md` and the portfolio site |
-| `reports/figures/mae_arx_vs_baseline.png` | The headline chart that `make eval` draws |
+| `reports/figures/mae_arx_vs_baseline.png` | The headline chart that `make eval` draws. `python -m household_credit_stress.evaluate --figures-only` redraws it from `reports/metrics.json` with no new backtest |
+| `reports/ledger_score.json` | The live record scored: rows scored, late and pending, and the MAE of `arx`, AR(1) and persistence, per horizon. Rewritten by `make ledger`, not by the weekly refresh |
 | `reports/scenario_metrics.json` | The pooled_arx scenario check at `h=12`/`h=24`, its label, and the 80% bands by region <!-- not-a-claim --> |
 | `reports/scenario_backtest.csv` | One row per origin, region and horizon of the pooled_arx conditional [backtest](glossary.md#backtest) |
 | `reports/scenario_presets.json` | Each history preset's monthly driver changes (ADR 0004) |
@@ -38,6 +40,7 @@ Facts to look up: commands, files and settings.
 | `backtest.py` | The expanding-window backtest harness and the persistence and AR(1) baselines |
 | `metrics.py` | [Mean absolute error](glossary.md#mean-absolute-error) with a [bootstrap](glossary.md#bootstrap) [confidence interval](glossary.md#confidence-interval) |
 | `plots.py` | Draws the headline chart |
+| `ledger_score.py` | Audits `ledger/*.csv` against the evaluation plan and scores it for `make ledger` |
 | `evaluate.py` | Runs the evaluation for `make eval` and writes the files above |
 | `demo.py` | Runs the same evaluation for `make demo` and prints it, with no files written |
 | `forecast.py` | Writes and grades the live ledger rows under `ledger/` |
